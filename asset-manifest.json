@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.feb57245.css",
-    "main.js": "/static/js/main.5aca31b5.js",
+    "main.js": "/static/js/main.072019ed.js",
     "static/media/RepentClip.mp4": "/static/media/RepentClip.d4bce8e00eef29dc308a.mp4",
     "static/media/BeatBladeClip.mp4": "/static/media/BeatBladeClip.911115fd83cfbd823df7.mp4",
     "static/media/WeaponizeClip.mp4": "/static/media/WeaponizeClip.9f3ce0803fcacb9d87a3.mp4",
@@ -23,10 +23,10 @@
     "static/media/aws_icon.svg": "/static/media/aws_icon.ce9c67f8ff0f30fc37f86b0f824a8db4.svg",
     "index.html": "/index.html",
     "main.feb57245.css.map": "/static/css/main.feb57245.css.map",
-    "main.5aca31b5.js.map": "/static/js/main.5aca31b5.js.map"
+    "main.072019ed.js.map": "/static/js/main.072019ed.js.map"
   },
   "entrypoints": [
     "static/css/main.feb57245.css",
-    "static/js/main.5aca31b5.js"
+    "static/js/main.072019ed.js"
   ]
 }
