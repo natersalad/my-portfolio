@@ -1,11 +1,53 @@
 import "./contact.css";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 
 const Contact = () => {
   const formRef = useRef();
   const [done, setDone] = useState(false);
   const [disabled, setDisabled] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
+  const [error, setError] = useState("");
+  const captchaRef = useRef();
+  const widgetId = useRef(null);
+
+  const siteKey = process.env.REACT_APP_RECAPTCHA_SITE_KEY;
+
+  // Load Google reCAPTCHA v2 and render the checkbox into the form. EmailJS
+  // picks up the g-recaptcha-response field it adds and verifies it.
+  useEffect(() => {
+    if (!siteKey) return;
+    const render = () => {
+      if (widgetId.current !== null || !captchaRef.current) return;
+      widgetId.current = window.grecaptcha.render(captchaRef.current, {
+        sitekey: siteKey,
+        callback: () => setCaptchaOk(true),
+        "expired-callback": () => setCaptchaOk(false),
+        "error-callback": () => setCaptchaOk(false),
+      });
+    };
+    if (window.grecaptcha && window.grecaptcha.render) {
+      render();
+      return;
+    }
+    window.onRecaptchaLoad = render;
+    if (!document.getElementById("recaptcha-script")) {
+      const script = document.createElement("script");
+      script.id = "recaptcha-script";
+      script.src =
+        "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit";
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+  }, [siteKey]);
+
+  const resetCaptcha = () => {
+    if (window.grecaptcha && widgetId.current !== null) {
+      window.grecaptcha.reset(widgetId.current);
+    }
+    setCaptchaOk(false);
+  };
 
   const handleInputChange = () => {
     const name = formRef.current.elements.user_name.value;
@@ -28,7 +70,8 @@ const Contact = () => {
       return;
     }
 
-    if (disabled) {
+    if (disabled && (captchaOk || !siteKey)) {
+      setError("");
       emailjs
         .sendForm(
           process.env.REACT_APP_EMAILJS_SERVICE_ID,
@@ -37,12 +80,12 @@ const Contact = () => {
           process.env.REACT_APP_EMAILJS_USER_ID
         )
         .then(
-          (result) => {
-            console.log(result.text);
+          () => {
             setDone(true);
           },
-          (error) => {
-            console.log(error.text);
+          () => {
+            setError("Something went wrong sending your message. Please try again.");
+            resetCaptcha();
           }
         );
     }
@@ -94,12 +137,17 @@ const Contact = () => {
               aria-hidden="true"
               style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
             />
-            <button type="submit" disabled={done || !disabled}>
+            {siteKey && <div ref={captchaRef} style={{ marginBottom: 16 }}></div>}
+            <button
+              type="submit"
+              disabled={done || !disabled || (siteKey && !captchaOk)}
+            >
               Submit
             </button>
             {done && (
               <div className="c-done">Thank you for your submission!</div>
             )}
+            {error && <div className="c-done">{error}</div>}
           </form>
         </div>
       </div>
