@@ -21,15 +21,14 @@ const Contact = () => {
   const handleSumbit = (e) => {
     e.preventDefault();
 
-    const name = e.target.elements.user_name.value;
-    const subj = e.target.elements.user_subject.value;
-    const email = e.target.elements.user_email.value;
-    const message = e.target.elements.message.value;
-
-    console.log(process.env.REACT_APP_EMAILJS_USER_ID);
+    // Honeypot: real visitors never see or fill this field; bots that
+    // auto-fill every input do. Pretend success so they don't retry.
+    if (e.target.elements.website.value) {
+      setDone(true);
+      return;
+    }
 
     if (disabled) {
-      console.log("submitted");
       emailjs
         .sendForm(
           process.env.REACT_APP_EMAILJS_SERVICE_ID,
@@ -55,23 +54,11 @@ const Contact = () => {
       <div className="c-wrapper">
         <div className="c-left">
           <h1 className="c-title">Lets get in contact!</h1>
-          <div className="c-info">
-            <div className="c-info-items">
-              <p className="c-phone">
-                <span style={{ fontWeight: "bolder" }}>Phone: </span>
-                954-612-2450
-              </p>
-              <p className="c-email">
-                <span style={{ fontWeight: "bold" }}>Email: </span>
-                nathan.wand1234@gmail.com
-              </p>
-            </div>
-          </div>
         </div>
         <div className="c-right">
           <p className="c-desc">
             <b>Let me know more about you! </b>
-            You can email me using the box below or using the email on the side!
+            Send me a message using the form below!
           </p>
           <form ref={formRef} onSubmit={handleSumbit}>
             <input
@@ -98,6 +85,15 @@ const Contact = () => {
               rows="5"
               onChange={handleInputChange}
             ></textarea>
+            {/* Honeypot field, hidden from people and screen readers */}
+            <input
+              type="text"
+              name="website"
+              tabIndex="-1"
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
+            />
             <button type="submit" disabled={done || !disabled}>
               Submit
             </button>
